@@ -36,8 +36,11 @@ Este rice **no pretende ser universal** ni "plug-and-play" para todos los usuari
 * **Alacritty**
   Terminal acelerada por GPU con configuración personalizada.
 
+* **Kitty**
+  Terminal alternativa para el atajo `Super+Shift+Return`.
+
 * **Zsh**
-  Shell interactiva con alias y ajustes prácticos.
+  Shell interactiva con Oh My Zsh, plugins y Powerlevel10k.
 
 * **Tmux**
   Multiplexor de terminal para sesiones persistentes.
@@ -50,6 +53,9 @@ Este rice **no pretende ser universal** ni "plug-and-play" para todos los usuari
 * **lf**
   Administrador de archivos en terminal.
 
+* **Zathura**
+  Visor de PDF usado por `lf`.
+
 ---
 
 ## Estructura del repositorio
@@ -57,12 +63,15 @@ Este rice **no pretende ser universal** ni "plug-and-play" para todos los usuari
 ```text
 ArchRice/
 ├── alacritty/        # Configuración del terminal
+├── kitty/            # Configuración de Kitty
 ├── picom/            # Compositor
 ├── qtile/            # Configuración del window manager
 ├── rofi/             # Lanzador de aplicaciones
+├── scripts/          # Scripts auxiliares (wallpaper.py)
 ├── tmux/             # Multiplexor de terminal
 ├── zsh/              # Shell
 ├── xinit/            # Inicio de X
+├── lf/               # Administrador de archivos
 ├── autoinstall.sh    # Script de instalación base
 ├── notas.txt         # Apuntes y recordatorios
 └── README.md         # Este archivo
@@ -72,8 +81,8 @@ ArchRice/
 
 ## Requisitos
 
-* Arch Linux instalado
-* Usuario con privilegios `sudo`
+* Arch Linux instalado (base de `automaticArch` es compatible)
+* Usuario normal con privilegios `sudo`
 * Conexión a Internet
 * Conocimientos básicos de terminal
 
@@ -96,15 +105,22 @@ cd ArchRice
 chmod +x autoinstall.sh
 ```
 
-3. Ejecutar el instalador:
+3. Ejecutar el instalador **como usuario normal** (no con `sudo`):
 
 ```sh
-sudo ./autoinstall.sh
+./autoinstall.sh
 ```
 
-El script instalará paquetes necesarios y copiará las configuraciones correspondientes.
+El script:
 
-> Nota: el contenido del script debe revisarse antes de ejecutarse.
+* instala los paquetes necesarios con `pacman --needed`
+* copia las configuraciones a `$HOME` y `~/.config`
+* respalda configuraciones existentes en `~/.archrice-backup-<fecha>`
+* descarga wallpapers la primera vez e instala `scripts/wallpaper.py`
+* instala Oh My Zsh, plugins y Powerlevel10k mediante `git clone`
+* cambia la shell del usuario a `zsh` (con aviso si falla)
+
+> El contenido del script debe revisarse antes de ejecutarse.
 
 ---
 
@@ -113,20 +129,26 @@ El script instalará paquetes necesarios y copiará las configuraciones correspo
 Para aplicar configuraciones de forma selectiva:
 
 ```sh
-cp -r qtile picom rofi tmux $HOME/.config/
-cp zsh/.zshrc $HOME/
+install -d "$HOME/.config"
+cp -r qtile picom rofi lf alacritty kitty "$HOME/.config/"
+cp tmux/.tmux.conf "$HOME/.tmux.conf"
+cp zsh/.zshrc zsh/.p10k.zsh "$HOME/"
+cp xinit/.xinitrc "$HOME/.xinitrc"
+install -D -m 0755 scripts/wallpaper.py "$HOME/wallpapers/wallpaper.py"
 ```
 
-Instalar paquetes requeridos (ejemplo):
+Instalar paquetes requeridos (ejemplo; ver lista completa en `autoinstall.sh`):
 
 ```sh
-sudo pacman -S qtile picom rofi tmux alacritty zsh
+sudo pacman -S --needed qtile picom rofi tmux alacritty kitty zsh \
+  lf bat poppler zathura zathura-pdf-poppler xdg-utils firefox thunar \
+  scrot brightnessctl pipewire pipewire-pulse wireplumber libpulse
 ```
 
 Cambiar shell por defecto:
 
 ```sh
-chsh -s $(which zsh)
+chsh -s /usr/bin/zsh
 ```
 
 ---
@@ -140,6 +162,10 @@ startx
 ```
 
 * Qtile se cargará automáticamente si está configurado en `.xinitrc`.
+
+* Variables opcionales para `qtile/autostart.sh`:
+  * `XRANDR_OUTPUT`: salida de video (por defecto se detecta la primera conectada).
+  * `XRANDR_MODE`: modo preferido (por defecto `1366x768`; si no existe usa `xrandr --auto`).
 
 ---
 
@@ -175,6 +201,3 @@ Asegúrate de revisar los términos de dicha licencia para entender permisos y r
 
 Este proyecto recopila configuraciones propias y adaptaciones de recursos públicos.
 Úsalo bajo tu propia responsabilidad y adáptalo a tu hardware y flujo de trabajo.
-
----
-

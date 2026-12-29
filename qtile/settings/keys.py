@@ -2,7 +2,6 @@
 
 from libqtile.config import Key
 from libqtile.lazy import lazy
-from libqtile import extension
 import os
 
 
