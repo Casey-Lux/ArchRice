@@ -7,6 +7,22 @@ El repositorio centraliza archivos de configuración y scripts para desplegar un
 
 ---
 
+## Cadena de repositorios
+
+Este repositorio forma parte de una cadena de instalación para levantar un Arch Linux funcional, reproducible y con herramientas seleccionadas:
+
+```text
+automaticArch  →  ArchRice  →  evilArch
+```
+
+* **Repositorio anterior — [automaticArch](https://github.com/Casey-Lux/automaticArch):** instala la base Arch Linux con UEFI + GPT, `NetworkManager`, `sudo`, `git`, `zsh` y usuario normal. Es el punto de partida recomendado; sigue su README para crear la base y reiniciar.
+* **Este repositorio — ArchRice:** despliega el entorno gráfico y la configuración de escritorio (Qtile, Picom, Alacritty, Kitty, Zsh, Tmux, etc.) sobre la base de `automaticArch`.
+* **Siguiente paso — [evilArch](https://github.com/Casey-Lux/evilArch):** añade de forma selectiva herramientas de seguridad ofensiva usando el repositorio BlackArch, sin meta-paquetes ni instalaciones masivas.
+
+También puedes usar ArchRice sobre cualquier Arch Linux que cumpla los requisitos, pero el flujo probado es `automaticArch` → `ArchRice` → `evilArch`.
+
+---
+
 ## Objetivo del proyecto
 
 * Proveer una **base funcional** para un escritorio en Arch Linux.
@@ -36,8 +52,11 @@ Este rice **no pretende ser universal** ni "plug-and-play" para todos los usuari
 * **Alacritty**
   Terminal acelerada por GPU con configuración personalizada.
 
+* **Kitty**
+  Terminal alternativa para el atajo `Super+Shift+Return`.
+
 * **Zsh**
-  Shell interactiva con alias y ajustes prácticos.
+  Shell interactiva con Oh My Zsh, plugins y Powerlevel10k.
 
 * **Tmux**
   Multiplexor de terminal para sesiones persistentes.
@@ -47,8 +66,14 @@ Este rice **no pretende ser universal** ni "plug-and-play" para todos los usuari
 * **Rofi**
   Lanzador de aplicaciones y menús rápidos.
 
+* **btop**
+  Monitor de recursos en terminal con gráficos en bloques compatibles con Fira Code.
+
 * **lf**
   Administrador de archivos en terminal.
+
+* **Zathura**
+  Visor de PDF usado por `lf`.
 
 ---
 
@@ -57,12 +82,16 @@ Este rice **no pretende ser universal** ni "plug-and-play" para todos los usuari
 ```text
 ArchRice/
 ├── alacritty/        # Configuración del terminal
+├── btop/             # Configuración del monitor de recursos
+├── kitty/            # Configuración de Kitty
 ├── picom/            # Compositor
 ├── qtile/            # Configuración del window manager
 ├── rofi/             # Lanzador de aplicaciones
+├── scripts/          # Scripts auxiliares (wallpaper.py)
 ├── tmux/             # Multiplexor de terminal
 ├── zsh/              # Shell
 ├── xinit/            # Inicio de X
+├── lf/               # Administrador de archivos
 ├── autoinstall.sh    # Script de instalación base
 ├── notas.txt         # Apuntes y recordatorios
 └── README.md         # Este archivo
@@ -72,39 +101,92 @@ ArchRice/
 
 ## Requisitos
 
-* Arch Linux instalado
-* Usuario con privilegios `sudo`
+* Arch Linux instalado (la base de [automaticArch](https://github.com/Casey-Lux/automaticArch) es compatible y recomendada)
+* Usuario normal con privilegios `sudo` (grupo `wheel`)
 * Conexión a Internet
+* `git` instalado (la base de `automaticArch` ya lo incluye)
 * Conocimientos básicos de terminal
 
 No se recomienda ejecutar este rice en sistemas productivos sin revisión previa.
 
 ---
 
-## Instalación automática
+## Instalación completa (desde la base de automaticArch)
 
-1. Clonar el repositorio:
+### 1. Preparar la base con automaticArch
 
-```sh
+Si partes de cero, sigue el tutorial de **[automaticArch](https://github.com/Casey-Lux/automaticArch)** desde el live de Arch Linux hasta el reinicio:
+
+```bash
+# En el live de Arch (como root)
+pacman -Sy git
+git clone https://github.com/Casey-Lux/automaticArch
+cd automaticArch
+chmod +x archInstaller.sh
+./archInstaller.sh
+```
+
+Tras el reinicio, inicia sesión con el usuario creado (no como `root`).
+
+### 2. Clonar ArchRice
+
+```bash
 git clone https://github.com/Casey-Lux/ArchRice.git
 cd ArchRice
 ```
 
-2. Dar permisos de ejecución al script:
+### 3. Ejecutar el instalador
 
-```sh
+```bash
 chmod +x autoinstall.sh
+./autoinstall.sh
 ```
 
-3. Ejecutar el instalador:
+Ejecuta el script **como usuario normal** (no con `sudo`); el propio script usa `sudo` internamente para `pacman` y `chsh`.
 
-```sh
-sudo ./autoinstall.sh
+El script:
+
+* actualiza el sistema e instala los paquetes necesarios con `pacman --needed`
+* activa (mejor esfuerzo) los servicios de audio de usuario de PipeWire
+* copia las configuraciones a `$HOME` y `~/.config`
+* respalda configuraciones existentes en `~/.archrice-backup-<fecha>`
+* descarga wallpapers la primera vez (si `~/wallpapers` está vacío) e instala `scripts/wallpaper.py`
+* instala Oh My Zsh, plugins y Powerlevel10k mediante `git clone`
+* cambia la shell del usuario a `zsh` (con aviso si falla)
+
+> El contenido del script debe revisarse antes de ejecutarse.
+
+### 4. Aplicar la shell y el entorno gráfico
+
+Reinicia la sesión o la shell para aplicar Zsh:
+
+```bash
+exec zsh
+# o cierra sesión y vuelve a iniciarla
 ```
 
-El script instalará paquetes necesarios y copiará las configuraciones correspondientes.
+Después inicia el entorno gráfico desde una TTY:
 
-> Nota: el contenido del script debe revisarse antes de ejecutarse.
+```bash
+startx
+```
+
+Qtile se cargará automáticamente desde `~/.xinitrc`.
+
+### 5. Siguiente paso: evilArch (opcional)
+
+Si quieres añadir herramientas de seguridad ofensiva seleccionadas, continúa con **[evilArch](https://github.com/Casey-Lux/evilArch)** desde el usuario normal:
+
+```bash
+git clone https://github.com/Casey-Lux/evilArch.git
+cd evilArch
+chmod +x evil-tools.sh evil-zsh-aliases.sh
+./evil-tools.sh
+./evil-zsh-aliases.sh
+source ~/.zshrc
+```
+
+`evil-tools.sh` configura el repositorio BlackArch y luego instala únicamente la lista de herramientas seleccionadas. Para los detalles completos, consulta el README de [evilArch](https://github.com/Casey-Lux/evilArch).
 
 ---
 
@@ -113,20 +195,28 @@ El script instalará paquetes necesarios y copiará las configuraciones correspo
 Para aplicar configuraciones de forma selectiva:
 
 ```sh
-cp -r qtile picom rofi tmux $HOME/.config/
-cp zsh/.zshrc $HOME/
+install -d "$HOME/.config"
+cp -r qtile picom rofi btop lf alacritty kitty "$HOME/.config/"
+cp tmux/.tmux.conf "$HOME/.tmux.conf"
+cp zsh/.zshrc zsh/.p10k.zsh "$HOME/"
+cp xinit/.xinitrc "$HOME/.xinitrc"
+install -D -m 0755 scripts/wallpaper.py "$HOME/wallpapers/wallpaper.py"
 ```
 
-Instalar paquetes requeridos (ejemplo):
+Instalar los paquetes requeridos por `autoinstall.sh`:
 
 ```sh
-sudo pacman -S qtile picom rofi tmux alacritty zsh
+sudo pacman -S --needed git xorg-server xorg-xinit xorg-xrandr xorg-setxkbmap \
+  qtile picom feh rofi alacritty kitty xterm neovim firefox thunar scrot btop \
+  lf bat poppler zathura zathura-pdf-poppler xdg-utils brightnessctl tmux zsh \
+  pipewire pipewire-pulse wireplumber libpulse \
+  ttf-ubuntu-mono-nerd ttf-nerd-fonts-symbols ttf-fira-code
 ```
 
 Cambiar shell por defecto:
 
 ```sh
-chsh -s $(which zsh)
+chsh -s /usr/bin/zsh
 ```
 
 ---
@@ -140,6 +230,12 @@ startx
 ```
 
 * Qtile se cargará automáticamente si está configurado en `.xinitrc`.
+
+* Variables opcionales para `qtile/autostart.sh`:
+  * `XRANDR_OUTPUT`: salida de video (por defecto se detecta la primera conectada).
+  * `XRANDR_MODE`: modo preferido (por defecto `1366x768`; si no existe usa `xrandr --auto`).
+
+* El wallpaper se gestiona con `~/wallpapers/wallpaper.py` (instalado por el script) sobre la carpeta `~/wallpapers`.
 
 ---
 
@@ -164,6 +260,13 @@ sudo pacman -Syu
 
 ---
 
+## Solución de problemas
+
+* **No se puede cambiar de workspace en cuanto se abre una ventana (Qtile 0.37.1 + `python-xcffib` 1.11.0):**
+  `python-xcffib 1.11.0-1`, disponible en los repositorios de Arch Linux, omite el método generado `UnmapWindowUnchecked` que libqtile usa al ocultar o mover ventanas entre grupos. `qtile/config.py` incluye un alias de compatibilidad (`UnmapWindowUnchecked = UnmapWindow`) que restaura el funcionamiento de los workspaces. Cuando Arch actualice `python-xcffib` a una versión corregida (1.11.2 o superior; 1.14.0 ya está en `extra-testing`), el alias dejará de aplicarse automáticamente.
+
+---
+
 ## Licencia
 
 Este proyecto incluye una licencia abierta definida en el archivo LICENSE.
@@ -175,6 +278,3 @@ Asegúrate de revisar los términos de dicha licencia para entender permisos y r
 
 Este proyecto recopila configuraciones propias y adaptaciones de recursos públicos.
 Úsalo bajo tu propia responsabilidad y adáptalo a tu hardware y flujo de trabajo.
-
----
-

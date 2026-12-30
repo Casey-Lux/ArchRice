@@ -63,6 +63,25 @@ def workspaces():
     ]
 
 
+def get_ip():
+    try:
+        result = subprocess.run(
+            [
+                "sh",
+                "-c",
+                "ip -4 -o addr show scope global | "
+                "awk '{print $4}' | cut -d/ -f1 | head -n1",
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=2,
+        )
+        return result.stdout.strip() or "sin IP"
+    except (OSError, subprocess.SubprocessError):
+        return "sin IP"
+
+
 primary_widgets = [
     *workspaces(),
 
@@ -75,13 +94,9 @@ primary_widgets = [
     powerline('color3', 'color4'),
 
     icon(bg='color3', text=''),
-    
+
     widget.GenPollText(
-        func=lambda: subprocess.check_output(
-           "ip -4 addr show ens33 | grep -oE 'inet [0-9.]+' | awk '{print $2}'",
-           shell=True
-        ).decode().strip(),
-        #func=lambda: "TEST",
+        func=get_ip,
         update_interval=15,
         **base(bg='color3')
     ),
