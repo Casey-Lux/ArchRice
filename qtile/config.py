@@ -1,6 +1,15 @@
 # Qtile Config File
 # http://www.qtile.org/
 
+# python-xcffib 1.11.0 (Arch Linux) omitió algunos métodos generados como
+# UnmapWindowUnchecked, que libqtile 0.37.1 usa al ocultar/mover ventanas
+# entre grupos. Sin este alias, cambiar de workspace falla con AttributeError
+# en cuanto hay una ventana abierta.
+from xcffib.xproto import xprotoExtension
+
+if not hasattr(xprotoExtension, "UnmapWindowUnchecked"):
+    xprotoExtension.UnmapWindowUnchecked = xprotoExtension.UnmapWindow
+
 
 from libqtile import hook
 

@@ -256,6 +256,13 @@ sudo pacman -Syu
 
 ---
 
+## Solución de problemas
+
+* **No se puede cambiar de workspace en cuanto se abre una ventana (Qtile 0.37.1 + `python-xcffib` 1.11.0):**
+  `python-xcffib 1.11.0-1`, disponible en los repositorios de Arch Linux, omite el método generado `UnmapWindowUnchecked` que libqtile usa al ocultar o mover ventanas entre grupos. `qtile/config.py` incluye un alias de compatibilidad (`UnmapWindowUnchecked = UnmapWindow`) que restaura el funcionamiento de los workspaces. Cuando Arch actualice `python-xcffib` a una versión corregida (1.11.2 o superior; 1.14.0 ya está en `extra-testing`), el alias dejará de aplicarse automáticamente.
+
+---
+
 ## Licencia
 
 Este proyecto incluye una licencia abierta definida en el archivo LICENSE.
