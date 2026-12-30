@@ -3,7 +3,11 @@ configuration {
     show-icons: true;
     terminal: "alacritty";
     drun-display-format: "{name}";
-    font: "monospace 11";
+    font: "Fira Code 12";
+
+    drun {
+        gio-launch: false;
+    }
 }
 
 @theme "material"

@@ -66,6 +66,9 @@ Este rice **no pretende ser universal** ni "plug-and-play" para todos los usuari
 * **Rofi**
   Lanzador de aplicaciones y menús rápidos.
 
+* **btop**
+  Monitor de recursos en terminal con gráficos en bloques compatibles con Fira Code.
+
 * **lf**
   Administrador de archivos en terminal.
 
@@ -79,6 +82,7 @@ Este rice **no pretende ser universal** ni "plug-and-play" para todos los usuari
 ```text
 ArchRice/
 ├── alacritty/        # Configuración del terminal
+├── btop/             # Configuración del monitor de recursos
 ├── kitty/            # Configuración de Kitty
 ├── picom/            # Compositor
 ├── qtile/            # Configuración del window manager
@@ -192,7 +196,7 @@ Para aplicar configuraciones de forma selectiva:
 
 ```sh
 install -d "$HOME/.config"
-cp -r qtile picom rofi lf alacritty kitty "$HOME/.config/"
+cp -r qtile picom rofi btop lf alacritty kitty "$HOME/.config/"
 cp tmux/.tmux.conf "$HOME/.tmux.conf"
 cp zsh/.zshrc zsh/.p10k.zsh "$HOME/"
 cp xinit/.xinitrc "$HOME/.xinitrc"

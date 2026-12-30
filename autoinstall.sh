@@ -57,7 +57,7 @@ trap 'on_error $LINENO' ERR
 command -v sudo >/dev/null 2>&1 || die "sudo no está instalado."
 command -v pacman >/dev/null 2>&1 || die "pacman no encontrado; esto no es Arch Linux."
 
-for required_dir in qtile xinit alacritty kitty picom zsh tmux lf rofi scripts; do
+for required_dir in qtile xinit alacritty kitty picom zsh tmux lf rofi btop scripts; do
     [[ -d "$SCRIPT_DIR/$required_dir" ]] \
         || die "Falta el directorio requerido: $SCRIPT_DIR/$required_dir"
 done
@@ -233,6 +233,9 @@ chmod +x "$CONFIG_DIR/lf/previewer.sh"
 
 log "Copiando configuración de rofi"
 install_dir "$SCRIPT_DIR/rofi" "$CONFIG_DIR/rofi"
+
+log "Copiando configuración de btop"
+install_file "$SCRIPT_DIR/btop/btop.conf" "$CONFIG_DIR/btop/btop.conf"
 
 log "Listo. Reinicia sesión para aplicar Zsh y el entorno gráfico."
 if [[ -n "$BACKUP_DIR" ]]; then
