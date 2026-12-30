@@ -7,6 +7,22 @@ El repositorio centraliza archivos de configuración y scripts para desplegar un
 
 ---
 
+## Cadena de repositorios
+
+Este repositorio forma parte de una cadena de instalación para levantar un Arch Linux funcional, reproducible y con herramientas seleccionadas:
+
+```text
+automaticArch  →  ArchRice  →  evilArch
+```
+
+* **Repositorio anterior — [automaticArch](https://github.com/Casey-Lux/automaticArch):** instala la base Arch Linux con UEFI + GPT, `NetworkManager`, `sudo`, `git`, `zsh` y usuario normal. Es el punto de partida recomendado; sigue su README para crear la base y reiniciar.
+* **Este repositorio — ArchRice:** despliega el entorno gráfico y la configuración de escritorio (Qtile, Picom, Alacritty, Kitty, Zsh, Tmux, etc.) sobre la base de `automaticArch`.
+* **Siguiente paso — [evilArch](https://github.com/Casey-Lux/evilArch):** añade de forma selectiva herramientas de seguridad ofensiva usando el repositorio BlackArch, sin meta-paquetes ni instalaciones masivas.
+
+También puedes usar ArchRice sobre cualquier Arch Linux que cumpla los requisitos, pero el flujo probado es `automaticArch` → `ArchRice` → `evilArch`.
+
+---
+
 ## Objetivo del proyecto
 
 * Proveer una **base funcional** para un escritorio en Arch Linux.
@@ -81,46 +97,92 @@ ArchRice/
 
 ## Requisitos
 
-* Arch Linux instalado (base de `automaticArch` es compatible)
-* Usuario normal con privilegios `sudo`
+* Arch Linux instalado (la base de [automaticArch](https://github.com/Casey-Lux/automaticArch) es compatible y recomendada)
+* Usuario normal con privilegios `sudo` (grupo `wheel`)
 * Conexión a Internet
+* `git` instalado (la base de `automaticArch` ya lo incluye)
 * Conocimientos básicos de terminal
 
 No se recomienda ejecutar este rice en sistemas productivos sin revisión previa.
 
 ---
 
-## Instalación automática
+## Instalación completa (desde la base de automaticArch)
 
-1. Clonar el repositorio:
+### 1. Preparar la base con automaticArch
 
-```sh
+Si partes de cero, sigue el tutorial de **[automaticArch](https://github.com/Casey-Lux/automaticArch)** desde el live de Arch Linux hasta el reinicio:
+
+```bash
+# En el live de Arch (como root)
+pacman -Sy git
+git clone https://github.com/Casey-Lux/automaticArch
+cd automaticArch
+chmod +x archInstaller.sh
+./archInstaller.sh
+```
+
+Tras el reinicio, inicia sesión con el usuario creado (no como `root`).
+
+### 2. Clonar ArchRice
+
+```bash
 git clone https://github.com/Casey-Lux/ArchRice.git
 cd ArchRice
 ```
 
-2. Dar permisos de ejecución al script:
+### 3. Ejecutar el instalador
 
-```sh
+```bash
 chmod +x autoinstall.sh
-```
-
-3. Ejecutar el instalador **como usuario normal** (no con `sudo`):
-
-```sh
 ./autoinstall.sh
 ```
 
+Ejecuta el script **como usuario normal** (no con `sudo`); el propio script usa `sudo` internamente para `pacman` y `chsh`.
+
 El script:
 
-* instala los paquetes necesarios con `pacman --needed`
+* actualiza el sistema e instala los paquetes necesarios con `pacman --needed`
+* activa (mejor esfuerzo) los servicios de audio de usuario de PipeWire
 * copia las configuraciones a `$HOME` y `~/.config`
 * respalda configuraciones existentes en `~/.archrice-backup-<fecha>`
-* descarga wallpapers la primera vez e instala `scripts/wallpaper.py`
+* descarga wallpapers la primera vez (si `~/wallpapers` está vacío) e instala `scripts/wallpaper.py`
 * instala Oh My Zsh, plugins y Powerlevel10k mediante `git clone`
 * cambia la shell del usuario a `zsh` (con aviso si falla)
 
 > El contenido del script debe revisarse antes de ejecutarse.
+
+### 4. Aplicar la shell y el entorno gráfico
+
+Reinicia la sesión o la shell para aplicar Zsh:
+
+```bash
+exec zsh
+# o cierra sesión y vuelve a iniciarla
+```
+
+Después inicia el entorno gráfico desde una TTY:
+
+```bash
+startx
+```
+
+Qtile se cargará automáticamente desde `~/.xinitrc`.
+
+### 5. Siguiente paso: evilArch (opcional)
+
+Si quieres añadir herramientas de seguridad ofensiva seleccionadas, continúa con **[evilArch](https://github.com/Casey-Lux/evilArch)** desde el usuario normal:
+
+```bash
+git clone https://github.com/Casey-Lux/evilArch.git
+cd evilArch
+chmod +x evil-tools.sh evil-zsh-aliases.sh
+./evil-tools.sh
+./evil-zsh-aliases.sh
+source ~/.zshrc
+```
+
+`evil-tools.sh` configura el repositorio BlackArch y luego instala únicamente la lista de herramientas seleccionadas. Para los detalles completos, consulta el README de [evilArch](https://github.com/Casey-Lux/evilArch).
 
 ---
 
@@ -137,12 +199,14 @@ cp xinit/.xinitrc "$HOME/.xinitrc"
 install -D -m 0755 scripts/wallpaper.py "$HOME/wallpapers/wallpaper.py"
 ```
 
-Instalar paquetes requeridos (ejemplo; ver lista completa en `autoinstall.sh`):
+Instalar los paquetes requeridos por `autoinstall.sh`:
 
 ```sh
-sudo pacman -S --needed qtile picom rofi tmux alacritty kitty zsh \
-  lf bat poppler zathura zathura-pdf-poppler xdg-utils firefox thunar \
-  scrot brightnessctl pipewire pipewire-pulse wireplumber libpulse
+sudo pacman -S --needed git xorg-server xorg-xinit xorg-xrandr xorg-setxkbmap \
+  qtile picom feh rofi alacritty kitty xterm neovim firefox thunar scrot btop \
+  lf bat poppler zathura zathura-pdf-poppler xdg-utils brightnessctl tmux zsh \
+  pipewire pipewire-pulse wireplumber libpulse \
+  ttf-ubuntu-mono-nerd ttf-nerd-fonts-symbols ttf-fira-code
 ```
 
 Cambiar shell por defecto:
@@ -166,6 +230,8 @@ startx
 * Variables opcionales para `qtile/autostart.sh`:
   * `XRANDR_OUTPUT`: salida de video (por defecto se detecta la primera conectada).
   * `XRANDR_MODE`: modo preferido (por defecto `1366x768`; si no existe usa `xrandr --auto`).
+
+* El wallpaper se gestiona con `~/wallpapers/wallpaper.py` (instalado por el script) sobre la carpeta `~/wallpapers`.
 
 ---
 
